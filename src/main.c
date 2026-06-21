@@ -22,7 +22,9 @@ int main(int argc, char *argv[]) {
         //     break;
         // }
 
-        read_input(input, sizeof(input));
+        if (!read_input(input, sizeof(input))) {
+            break;
+        }
         trim_newline(input);
         if (input[0] == '\0') continue;
 
@@ -33,7 +35,7 @@ int main(int argc, char *argv[]) {
         int target_fd = STDOUT_FILENO;
         int saved_fd = -1;
         int file_fd = -1;
-
+        bool redirect_failed = false;
         for (int i = 0; exec_args[i] != NULL; i++) {
             int flags = 0;
             int is_redirect = 0;
@@ -63,6 +65,7 @@ int main(int argc, char *argv[]) {
 
                 file_fd = open(filename, flags, 0644);
                 if (file_fd < 0) {
+                    redirect_failed = true;
                     perror("open failed");
                     break;
                 }
@@ -79,7 +82,7 @@ int main(int argc, char *argv[]) {
             }
         }
 
-        if (!handle_builtin(exec_args)) {
+        if ( !redirect_failed &&  !handle_builtin(exec_args)) {
 
             char *exec_path = find_executable(command);
 

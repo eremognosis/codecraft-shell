@@ -27,7 +27,7 @@ void enable_raw_mode()
     tcsetattr(STDIN_FILENO, TCSANOW, &raw);
 }
 
-void read_input(char *buffer, int max_len)
+bool read_input(char *buffer, int max_len)
 {
     int pos = 0;
     char c;
@@ -36,7 +36,17 @@ void read_input(char *buffer, int max_len)
 
     while (1)
     {
-        if (read(STDIN_FILENO, &c, 1 ) <=0)break;
+        int nread=  read(STDIN_FILENO, &c, 1 );
+
+        if (nread < 0)
+        {
+            buffer[pos] = '\0';
+            disable_raw_mode();
+            return false;
+        }
+        if (c == '\r') {
+            continue;
+        }
 
         if (c == '\n')
         {
@@ -86,4 +96,5 @@ void read_input(char *buffer, int max_len)
         }
     }
     disable_raw_mode();
+    return true;
 }

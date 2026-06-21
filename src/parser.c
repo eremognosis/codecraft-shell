@@ -3,6 +3,8 @@
 //
 
 #include "parser.h"
+
+#include <ctype.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,7 +83,7 @@ void tokenize_input(char *input, char *exec_args[]) {
             token_started = true;
         }
 
-        else if (c == ' ' && !in_single_quote && !in_double_quote) {
+        else if (isspace(c) && !in_single_quote && !in_double_quote) {
             if (token_started) {
                 *write_ptr++ = '\0';
                 exec_args[arg_count++] = current_token;

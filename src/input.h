@@ -14,5 +14,5 @@ void disable_raw_mode();
 void enable_raw_mode();
 
 
-void read_input(char *buffer, int max_len);
+bool read_input(char *buffer, int max_len);
 #endif //CODECRAFTERS_SHELL_INPUT_H
