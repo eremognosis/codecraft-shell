@@ -13,7 +13,15 @@ int main(int argc, char *argv[]) {
     fgets(command, sizeof(command), stdin);
 
     command[strlen(command)-1]='\0';
+    
+    if (strcmp(command, "exit") == 0)
+    {
+      exit(0);
+    }
     printf("%s: command not found\n", command);
+
+
+
   }
   return 0;
 }
