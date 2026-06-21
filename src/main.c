@@ -13,7 +13,13 @@ int main(int argc, char *argv[]) {
     fgets(command, sizeof(command), stdin);
 
     command[strlen(command)-1]='\0';
-    
+
+    if (command[0]=='e' && command[1]=='c' && command[2]=='h' && command[3]=='o' && command[4]==' ')
+    {
+      printf("%s\n", command+5);
+      continue;
+    }
+
     if (strcmp(command, "exit") == 0)
     {
       exit(0);
