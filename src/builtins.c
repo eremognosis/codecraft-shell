@@ -16,7 +16,8 @@
 const char *builtins[] = {
     "echo",
     "exit",
-    "type"
+    "type",
+    "pwd"
 };
 const int num_builtins = sizeof(builtins) / sizeof(builtins[0]);
 
@@ -66,6 +67,18 @@ bool handle_builtin(const char* command, const char* args)
                 printf("%s: not found\n", args);
                 return true;
             }
+        }
+
+        return true;
+    }
+
+    if (strcmp(command, "pwd") == 0) {
+
+        char cwd[1024];
+        if (getcwd(cwd, sizeof(cwd)) != NULL) {
+            printf("%s\n", cwd);
+        } else {
+            perror("pwd error");
         }
 
         return true;
