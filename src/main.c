@@ -4,7 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
-
+#include <fcntl.h>
 #include "parser.h"
 #include "builtins.h"
 
@@ -53,21 +53,58 @@ int main(int argc, char *argv[]) {
                 }
                 else if (pid == 0)
                 {
-                    // char* exec_args[100];
-                    // int arg_count=0;
-                    // exec_args[arg_count++] = (char *)command;
-                    //
-                    // if (args!=NULL)
-                    // {
-                    //     char *token = strtok((char*)args, " ");
-                    //
-                    //     while (token!=NULL)
-                    //     {
-                    //         exec_args[arg_count++] = token;
-                    //         token = strtok(NULL, " ");
-                    //     }
-                    // }
-                    // exec_args[arg_count] = NULL;
+                    for (int i =0; exec_args[i]!=NULL; i++)
+                    {
+                        int isrd = 0;
+                        int flags = 0;
+                        int target_f = STDOUT_FILENO;
+
+                        if (strcmp(exec_args[i], ">")==0   || strcmp(exec_args[i], "1>")==0)
+                        {
+                            flags  = O_WRONLY | O_CREAT | O_TRUNC;
+                            target_f = STDOUT_FILENO;
+                            isrd = 1;
+                        }
+                        else if (strcmp(exec_args[i], ">>")==0   || strcmp(exec_args[i], "1>>")==0)
+                        {
+                            flags = O_WRONLY | O_CREAT | O_APPEND;
+                            target_f = STDOUT_FILENO;
+                            isrd = 1;
+                        }
+
+                        else if (strcmp(exec_args[i], "2>") == 0) {
+                            flags = O_WRONLY | O_CREAT | O_TRUNC;
+                            target_f = STDERR_FILENO;
+                            isrd = 1;
+                        }
+                        else if (strcmp(exec_args[i],"2>>")==0)
+                        {
+                            flags = O_WRONLY | O_CREAT | O_APPEND;
+                            target_f = STDERR_FILENO;
+                            isrd = 1;
+                        }
+
+
+
+                        if (isrd)
+                        {
+                            char *filename = exec_args[i+1];
+                            if (filename==NULL)
+                            {
+                                fprintf(stderr, "syntax error: expected filename after redirect\n");
+                                exit(1);
+                            }
+                            int fd = open(filename, flags, 0644);
+                            if (fd < 0) {
+                                perror("open failed");
+                                exit(1);
+                            }
+                            dup2(fd, target_f);
+                            close(fd);
+                            exec_args[i] =NULL;
+                            break;
+                        }
+                    }
                     execv(exec_path, exec_args);
 
                     perror("execv failed");

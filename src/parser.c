@@ -79,9 +79,9 @@ void tokenize_input(char *input, char *exec_args[]) {
 
         else if (c == ' ' && !in_single_quote && !in_double_quote) {
             if (token_started) {
-                *write_ptr++ = '\0'; // Terminate the current token
+                *write_ptr++ = '\0';
                 exec_args[arg_count++] = current_token;
-                current_token = write_ptr; // Reset for the next token
+                current_token = write_ptr; 
                 token_started = false;
             }
         }
