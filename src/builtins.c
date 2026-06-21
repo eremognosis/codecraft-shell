@@ -84,6 +84,22 @@ bool handle_builtin(const char* command, const char* args)
         return true;
     }
 
+    if (strcmp(command, "cd")==0)
+    {
+        const char *tar = args;
+        if (tar == NULL | strcmp(tar, "~")==0)
+        {
+            tar = getenv("$HOME");
+            if (tar == NULL) return true;
+        }
+
+        if (chdir(tar) !=0)
+        {
+            printf("cd: %s: No such file or directory\n", tar);
+        }
+        return true;
+    }
+
     return false;
 }
 
