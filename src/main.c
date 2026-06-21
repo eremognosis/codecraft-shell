@@ -4,13 +4,16 @@
 
 int main(int argc, char *argv[]) {
   setbuf(stdout, NULL);
-  printf("$ ");
 
-  char command[1024];
-  fgets(command, sizeof(command), stdin);
 
-  command[strlen(command)-1]='\0';
-  printf("%s: command not found", command);
+  while (true)
+  {
+    printf("$ ");
+    char command[1024];
+    fgets(command, sizeof(command), stdin);
 
+    command[strlen(command)-1]='\0';
+    printf("%s: command not found\n", command);
+  }
   return 0;
 }
