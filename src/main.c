@@ -10,7 +10,7 @@ int main(int argc, char *argv[]) {
   fgets(command, sizeof(command), stdin);
 
   command[strlen(command)-1]='\0';
-  printf("%s : command not found", command);
+  printf("%s: command not found", command);
 
   return 0;
 }
