@@ -51,7 +51,7 @@ bool read_input(char *buffer, int max_len)
         if (c == '\n')
         {
             write(STDOUT_FILENO, "\n", 1);
-            buffer[pos] = '\n';
+            buffer[pos] = '\0';
             break;
         }
 
@@ -84,6 +84,10 @@ bool read_input(char *buffer, int max_len)
                     pos += remlen;
                     buffer[pos++] = ' ';
                 }
+            }
+            else
+            {
+                write(STDOUT_FILENO, "\a", 1);
             }
 
         }

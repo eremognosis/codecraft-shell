@@ -83,7 +83,7 @@ int main(int argc, char *argv[]) {
             }
         }
 
-        if ( !redirect_failed &&  !handle_builtin(exec_args)) {
+        if ( (!redirect_failed) &&  (!handle_builtin(exec_args))) {
 
             char *exec_path = find_executable(command);
 
