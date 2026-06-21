@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include "builtins.h"
+
+#include <dirent.h>
 #include <stdbool.h>
 #include <string.h>
 #include  <stdlib.h>
@@ -150,4 +152,63 @@ char *find_executable(const char *command)
 
     return NULL;
 
+}
+
+char* find_completion(const char* prefix) {
+    int prefix_len = strlen(prefix);
+    if (prefix_len == 0) return NULL;
+
+    char *found_match = NULL;
+
+
+    for (int i = 0; i < num_builtins; i++) {
+        if (strncmp(builtins[i], prefix, prefix_len) == 0) {
+            if (found_match == NULL) {
+
+                found_match = strdup(builtins[i]);
+            } else if (strcmp(found_match, builtins[i]) != 0) {
+
+                free(found_match);
+                return NULL;
+            }
+        }
+    }
+
+
+    char *path_env = getenv("PATH");
+    if (path_env != NULL) {
+        char *path_copy = strdup(path_env);
+        char *dir_path = strtok(path_copy, ":");
+
+        while (dir_path != NULL) {
+            DIR *dir = opendir(dir_path);
+
+            if (dir != NULL) {
+                struct dirent *entry;
+
+                while ((entry = readdir(dir)) != NULL) {
+                    if (strncmp(entry->d_name, prefix, prefix_len) == 0) {
+
+                        if (found_match == NULL) {
+
+                            found_match = strdup(entry->d_name);
+                        }
+
+                        else if (strcmp(found_match, entry->d_name) != 0) {
+                            free(found_match);
+                            closedir(dir);
+                            free(path_copy);
+                            return NULL;
+                        }
+                    }
+                }
+                closedir(dir);
+            }
+            dir_path = strtok(NULL, ":");
+        }
+        free(path_copy);
+    }
+
+
+    return found_match;
 }

@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include "parser.h"
 #include "builtins.h"
+#include "input.h"
 
 int main(int argc, char *argv[]) {
     setbuf(stdout, NULL);
@@ -16,13 +17,12 @@ int main(int argc, char *argv[]) {
     while (true) {
         printf("$ ");
 
-        if (fgets(input, sizeof(input), stdin) == NULL) {
-            break;
-        }
+        // if (fgets(input, sizeof(input), stdin) == NULL) {
+        //     break;
+        // }
 
+        read_input(input, sizeof(input));
         trim_newline(input);
-
-
         if (input[0] == '\0') continue;
 
         char *exec_args[100];

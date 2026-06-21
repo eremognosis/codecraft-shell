@@ -7,6 +7,8 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 file(GLOB_RECURSE SOURCE_FILES "src/*.c")
 
-add_executable(shell ${SOURCE_FILES})
+add_executable(shell ${SOURCE_FILES}
+        src/input.c
+        src/input.h)
 
 target_link_libraries(shell PRIVATE readline)
