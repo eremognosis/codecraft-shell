@@ -4,6 +4,7 @@
 #include <string.h>
 #include  <stdlib.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 #ifdef _WIN32
 #define PATH_LIST_SEPARATOR ";"
@@ -20,24 +21,28 @@ const char *builtins[] = {
 const int num_builtins = sizeof(builtins) / sizeof(builtins[0]);
 
 
-bool handle_builtin(const char *command, const char *args)
+bool handle_builtin(const char* command, const char* args)
 {
-    if (strcmp(command, "exit")==0) {exit(0);}
+    if (strcmp(command, "exit") == 0) { exit(0); }
 
-    if (strcmp(command, "echo") == 0) {
-        if (args != NULL) {
+    if (strcmp(command, "echo") == 0)
+    {
+        if (args != NULL)
+        {
             printf("%s\n", args);
-        } else {
+        }
+        else
+        {
             printf("\n");
         }
         return true;
     }
 
-    if (strcmp(command, "type")==0)
+    if (strcmp(command, "type") == 0)
     {
         if (args != NULL)
         {
-            int found =0 ;
+            int found = 0;
             for (int i = 0; i < num_builtins; i++)
             {
                 if (strcmp(args, builtins[i]) == 0)
@@ -47,11 +52,12 @@ bool handle_builtin(const char *command, const char *args)
                     return true;
                 }
             }
-            char *exec_path = find_executable(args);
+            char* exec_path = find_executable(args);
 
-            if (exec_path != NULL) {
+            if (exec_path != NULL)
+            {
                 printf("%s is %s\n", args, exec_path);
-                found =1;
+                found = 1;
                 free(exec_path);
             }
 
@@ -60,9 +66,6 @@ bool handle_builtin(const char *command, const char *args)
                 printf("%s: not found\n", args);
                 return true;
             }
-
-
-
         }
 
         return true;
