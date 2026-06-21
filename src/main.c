@@ -13,9 +13,10 @@ int main(int argc, char *argv[]) {
     setbuf(stdout, NULL);
 
     char input[1024];
-    memset(input, 0, sizeof(input));
+
 
     while (true) {
+        memset(input, 0, sizeof(input));
         printf("$ ");
 
         // if (fgets(input, sizeof(input), stdin) == NULL) {
