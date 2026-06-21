@@ -89,7 +89,7 @@ bool handle_builtin(const char* command, const char* args)
         const char *tar = args;
         if (tar == NULL | strcmp(tar, "~")==0)
         {
-            tar = getenv("$HOME");
+            tar = getenv("HOME");
             if (tar == NULL) return true;
         }
 
