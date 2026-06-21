@@ -14,6 +14,10 @@ void trim_newline(char *input)
     size_t len = strlen(input);
     if ( len>0   && input[len-1] == '\n')
         input[len-1] = '\0';
+
+    if (len > 0 && input[len - 1] == '\r') {
+        input[len - 1] = '\0';
+    }
 }
 
 
@@ -81,7 +85,7 @@ void tokenize_input(char *input, char *exec_args[]) {
             if (token_started) {
                 *write_ptr++ = '\0';
                 exec_args[arg_count++] = current_token;
-                current_token = write_ptr; 
+                current_token = write_ptr;
                 token_started = false;
             }
         }
