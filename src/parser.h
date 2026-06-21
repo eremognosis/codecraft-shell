@@ -19,4 +19,7 @@ void trim_newline(char *input);
  */
 void parse_input(char *input, char **command, char **args);
 
+
+void tokenize_input(char *input, char *exec_args[]);
+
 #endif //CODECRAFTERS_SHELL_C_PARSER_H

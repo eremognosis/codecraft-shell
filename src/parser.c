@@ -41,3 +41,65 @@ void parse_input(char *input, char **command, char **args)
         }
     }
 }
+
+void tokenize_input(char *input, char *exec_args[]) {
+    int arg_count = 0;
+    bool in_single_quote = false;
+    bool in_double_quote = false;
+    bool escaped = false;
+
+    char *read_ptr = input;
+    char *write_ptr = input;
+
+    char *current_token = write_ptr;
+    bool token_started = false;
+
+    while (*read_ptr != '\0') {
+        char c = *read_ptr;
+
+
+        if (escaped) {
+            *write_ptr++ = c;
+            escaped = false;
+            token_started = true;
+        }
+        else if (c == '\\' && !in_single_quote) {
+            escaped = true;
+        }
+
+        else if (c == '\'' && !in_double_quote) {
+            in_single_quote = !in_single_quote;
+            token_started = true;
+        }
+
+        else if (c == '"' && !in_single_quote) {
+            in_double_quote = !in_double_quote;
+            token_started = true;
+        }
+
+        else if (c == ' ' && !in_single_quote && !in_double_quote) {
+            if (token_started) {
+                *write_ptr++ = '\0'; // Terminate the current token
+                exec_args[arg_count++] = current_token;
+                current_token = write_ptr; // Reset for the next token
+                token_started = false;
+            }
+        }
+
+        else {
+            *write_ptr++ = c;
+            token_started = true;
+        }
+
+        read_ptr++;
+    }
+
+
+    if (token_started) {
+        *write_ptr++ = '\0';
+        exec_args[arg_count++] = current_token;
+    }
+
+    exec_args[arg_count] = NULL;
+}
+

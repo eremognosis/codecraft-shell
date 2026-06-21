@@ -26,13 +26,15 @@ int main(int argc, char *argv[]) {
             continue;
         }
 
-        char *command;
-        char *args;
+        trim_newline(input);
+        if (input[0] == '\0') continue;
 
+        char *exec_args[100];
+        tokenize_input(input, exec_args);
 
-        parse_input(input, &command, &args);
+        char *command = exec_args[0];
         
-        if (!handle_builtin(command, args)) {
+        if (!handle_builtin(exec_args)) {
 
 
             char* exec_path = find_executable(command);
@@ -51,21 +53,21 @@ int main(int argc, char *argv[]) {
                 }
                 else if (pid == 0)
                 {
-                    char* exec_args[100];
-                    int arg_count=0;
-                    exec_args[arg_count++] = (char *)command;
-
-                    if (args!=NULL)
-                    {
-                        char *token = strtok((char*)args, " ");
-
-                        while (token!=NULL)
-                        {
-                            exec_args[arg_count++] = token;
-                            token = strtok(NULL, " ");
-                        }
-                    }
-                    exec_args[arg_count] = NULL;
+                    // char* exec_args[100];
+                    // int arg_count=0;
+                    // exec_args[arg_count++] = (char *)command;
+                    //
+                    // if (args!=NULL)
+                    // {
+                    //     char *token = strtok((char*)args, " ");
+                    //
+                    //     while (token!=NULL)
+                    //     {
+                    //         exec_args[arg_count++] = token;
+                    //         token = strtok(NULL, " ");
+                    //     }
+                    // }
+                    // exec_args[arg_count] = NULL;
                     execv(exec_path, exec_args);
 
                     perror("execv failed");

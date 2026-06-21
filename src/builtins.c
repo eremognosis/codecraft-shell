@@ -21,79 +21,82 @@ const char *builtins[] = {
 };
 const int num_builtins = sizeof(builtins) / sizeof(builtins[0]);
 
-
-bool handle_builtin(const char* command, const char* args)
+bool handle_builtin(char** exec_args)
 {
+    char *command = exec_args[0];
+
+    char *arg1 = exec_args[1];
+
     if (strcmp(command, "exit") == 0) { exit(0); }
 
     if (strcmp(command, "echo") == 0)
     {
-        if (args != NULL)
+
+        for (int i = 1; exec_args[i] != NULL; i++)
         {
-            printf("%s\n", args);
+            printf("%s", exec_args[i]);
+            if (exec_args[i + 1] != NULL) {
+                printf(" ");
+            }
         }
-        else
-        {
-            printf("\n");
-        }
+        printf("\n");
         return true;
     }
 
     if (strcmp(command, "type") == 0)
     {
-        if (args != NULL)
+        if (arg1 != NULL)
         {
             int found = 0;
             for (int i = 0; i < num_builtins; i++)
             {
-                if (strcmp(args, builtins[i]) == 0)
+                if (strcmp(arg1, builtins[i]) == 0)
                 {
-                    printf("%s is a shell builtin\n", args);
+                    printf("%s is a shell builtin\n", arg1);
                     found = 1;
                     return true;
                 }
             }
-            char* exec_path = find_executable(args);
+            char* exec_path = find_executable(arg1);
 
             if (exec_path != NULL)
             {
-                printf("%s is %s\n", args, exec_path);
+                printf("%s is %s\n", arg1, exec_path);
                 found = 1;
                 free(exec_path);
             }
 
             if (!found)
             {
-                printf("%s: not found\n", args);
+                printf("%s: not found\n", arg1);
                 return true;
             }
         }
-
         return true;
     }
 
     if (strcmp(command, "pwd") == 0) {
-
         char cwd[1024];
         if (getcwd(cwd, sizeof(cwd)) != NULL) {
             printf("%s\n", cwd);
         } else {
             perror("pwd error");
         }
-
         return true;
     }
 
-    if (strcmp(command, "cd")==0)
+    if (strcmp(command, "cd") == 0)
     {
-        const char *tar = args;
-        if (tar == NULL | strcmp(tar, "~")==0)
+        const char *tar = arg1;
+
+        // FIXED: Using logical || so it short-circuits safely!
+        if (tar == NULL || strcmp(tar, "~") == 0)
         {
             tar = getenv("HOME");
             if (tar == NULL) return true;
         }
 
-        if (chdir(tar) !=0)
+        if (chdir(tar) != 0)
         {
             printf("cd: %s: No such file or directory\n", tar);
         }
@@ -102,8 +105,6 @@ bool handle_builtin(const char* command, const char* args)
 
     return false;
 }
-
-
 char *find_executable(const char *command)
 {
     if (strchr(command, '/') != NULL) {

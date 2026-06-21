@@ -9,7 +9,7 @@
 
 
 
-bool handle_builtin(const char *command, const char *args);
+bool handle_builtin(char **exec_args);
 
 char *find_executable(const char *command);
 
